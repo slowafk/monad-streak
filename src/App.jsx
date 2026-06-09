@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   WagmiProvider,
   createConfig,
@@ -17,6 +17,7 @@ import walletConnectButton from "./assets/wallet-connect-button.png";
 import walletDisconnectButton from "./assets/wallet-disconnect-button.png";
 import checkInButton from "./assets/check-in-button.png";
 import streakBackground from "./assets/streak-background.png";
+import backgroundMusic from "./assets/background-music.mp3";
 
 const contractAddress = "0xC833b77D181a41b2da2ff089EDFFe25a6cAf1ED3";
 
@@ -99,6 +100,7 @@ function StreakApp() {
   const { writeContractAsync, isPending } = useWriteContract();
 
   const [txHash, setTxHash] = useState("");
+  const audioRef = useRef(null);
 
   const { data: streak, refetch } = useReadContract({
     address: contractAddress,
@@ -139,6 +141,15 @@ function StreakApp() {
     e.currentTarget.style.transform = "scale(1)";
   }
 
+  function handleConnect() {
+    if (audioRef.current) {
+      audioRef.current.volume = 0.4;
+      audioRef.current.play().catch(() => {});
+    }
+
+    connect({ connector: injected() });
+  }
+
   async function handleCheckIn() {
     try {
       const hash = await writeContractAsync({
@@ -170,6 +181,8 @@ function StreakApp() {
         paddingBottom: "40px",
       }}
     >
+      <audio ref={audioRef} src={backgroundMusic} loop preload="auto" />
+
       <div
         style={{
           position: "relative",
@@ -213,7 +226,7 @@ function StreakApp() {
             <img
               src={walletConnectButton}
               alt="Connect Wallet"
-              onClick={() => connect({ connector: injected() })}
+              onClick={handleConnect}
               style={smallImageButtonStyle}
               onMouseOver={handleImageHover}
               onMouseOut={handleImageOut}
